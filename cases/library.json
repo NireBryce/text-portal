@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "cases": [
+    {"name": "the name is the file name without the extension", "files": {"write-plainly.md": "x\n"}, "sources": {"write-plainly": "x\n"}},
+    {"name": "a name that holds a dot", "files": {"a.b.md": "x\n"}, "sources": {"a.b": "x\n"}},
+    {"name": "a file without an extension", "files": {"README": "x\n"}, "sources": {"README": "x\n"}},
+    {"name": "a hidden file is ignored", "files": {".keep": "", "a.md": "x\n"}, "sources": {"a": "x\n"}},
+    {"name": "two files with one name", "files": {"a.md": "x\n", "a.txt": "x\n"}, "error": true},
+    {"name": "a file with and without an extension", "files": {"a": "x\n", "a.md": "x\n"}, "error": true}
+  ]
+}

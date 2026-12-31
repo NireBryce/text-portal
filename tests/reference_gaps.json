@@ -1,0 +1,26 @@
+{
+  "fill": {
+    "a portal of blank lines in markdown": "factcheck keeps the blank lines and adds the source after them",
+    "carriage returns stay": "fix-portals writes line feeds only",
+    "a source that removes a portal that has a source": "fix-portals removes the inner portal",
+    "a pinned portal stays": "factcheck does not know pinned",
+    "an empty value pins too": "factcheck does not know pinned",
+    "a source that keeps a pinned portal as it is": "factcheck does not know pinned",
+    "a source that changes a pinned portal": "factcheck does not know pinned",
+    "a source that drops the pin": "factcheck does not know pinned",
+    "a source that removes a pinned portal": "factcheck does not know pinned",
+    "new lines end as the start marker line does": "fix-portals writes line feeds only",
+    "spaces at the end of a source line are written": "factcheck removes them from a library file",
+    "a portal of blank lines in code": "factcheck keeps the blank lines and adds the source after them",
+    "an outer portal is filled first": "factcheck removes the spaces at the end of a source line",
+    "a portal inside a pinned portal stays": "factcheck does not know pinned",
+    "a source that adds a pin over a different text": "factcheck does not know pinned",
+    "a source that names another file": "factcheck fills it from the library whatever the source says",
+    "a source that names another file of the library": "factcheck fills it from the library whatever the source says",
+    "a source note that names another file": "factcheck fills it from the library whatever the source says",
+    "a byte-order mark in a library file": "factcheck writes the mark into the page",
+    "a fill around a portal with an outside source changes its text": "factcheck fills the outer portal from the library whatever an inner source says",
+    "a fill around a portal with an outside source removes it": "factcheck fills the outer portal from the library whatever an inner source says",
+    "a fill around a portal with an outside source removes the source": "factcheck fills the outer portal from the library whatever an inner source says"
+  }
+}
