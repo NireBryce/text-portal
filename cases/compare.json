@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "cases": [
     {"name": "same text", "first": "a\nb\n", "second": "a\nb\n", "equal": true},
     {"name": "blank lines at the edges", "first": "\n \t\na\nb\n\n", "second": "a\nb", "equal": true},

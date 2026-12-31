@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Test cases for text portals, version 1",
+  "title": "Test cases for text portals, version 2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,7 +9,7 @@
   ],
   "properties": {
     "version": {
-      "const": 1
+      "const": 2
     },
     "cases": {
       "type": "array",
@@ -23,6 +23,9 @@
           },
           {
             "$ref": "#/$defs/fill"
+          },
+          {
+            "$ref": "#/$defs/library"
           }
         ]
       }
@@ -45,11 +48,11 @@
         },
         "first": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "last": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
         "parent": {
           "type": [
@@ -62,6 +65,18 @@
             "string",
             "null"
           ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
@@ -113,7 +128,7 @@
             },
             "line": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 1
             }
           }
         }
@@ -194,6 +209,46 @@
         {
           "required": [
             "result"
+          ]
+        },
+        {
+          "required": [
+            "error"
+          ]
+        }
+      ]
+    },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "files"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "error": {
+          "const": true
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "sources"
           ]
         },
         {

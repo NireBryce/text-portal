@@ -9,7 +9,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / 'cases.schema.json').read_text(encoding='utf-8'))
-KINDS = ('read', 'compare', 'fill')
+KINDS = ('read', 'compare', 'fill', 'library')
 TYPES = {'object': dict, 'array': list, 'string': str, 'boolean': bool,
          'integer': int, 'null': type(None)}
 KNOWN = {'$schema', '$defs', '$ref', 'title', 'type', 'enum', 'const',
@@ -70,6 +70,26 @@ def problems(value, schema, where='$'):
     return found
 
 
+def portal_problems(portals):
+    """The ways in which the portals of one read case break what SPEC.md
+    states about them."""
+    found = []
+    named = {portal['name']: portal for portal in portals}
+    for portal in portals:
+        name, first, last = portal['name'], portal['first'], portal['last']
+        if first > last + 1:
+            found.append(f'{name}: first is more than last + 1')
+        if portal['parent'] is None:
+            continue
+        parent = named.get(portal['parent'])
+        if parent is None:
+            found.append(f'{name}: no portal {portal["parent"]!r}')
+        # The two markers of the child are lines of the parent's text.
+        elif not (parent['first'] <= first - 1 and last + 1 <= parent['last']):
+            found.append(f'{name}: not inside {parent["name"]}')
+    return found
+
+
 class Cases(unittest.TestCase):
     def test_every_file_follows_the_schema(self):
         for kind in KINDS:
@@ -81,12 +101,41 @@ class Cases(unittest.TestCase):
                     self.assertEqual(problems(case, SCHEMA['$defs'][kind]), [])
 
     def test_a_wrong_case_does_not_follow_the_schema(self):
-        case = cases('read')[1]
+        case = next(case for case in cases('read')
+                    if case['name'] == 'one portal')
         for change in ({'format': 'html'}, {'text': 1}, {'extra': 1},
                        {'error': {'name': 'overlap', 'line': 1}}):
             with self.subTest(change=change):
                 self.assertNotEqual(
                     problems({**case, **change}, SCHEMA['$defs']['read']), [])
+
+    def test_portals_agree_with_the_specification(self):
+        for case in cases('read'):
+            with self.subTest(case=case['name']):
+                self.assertEqual(portal_problems(case.get('portals', [])), [])
+
+    def test_wrong_portals_are_found(self):
+        def portal(name, first, last, parent=None):
+            return {'name': name, 'first': first, 'last': last,
+                    'parent': parent}
+        outer = portal('a', 2, 4)
+        for wrong in ([portal('a', 4, 2)], [portal('b', 3, 3, 'a')],
+                      [outer, portal('b', 2, 2, 'a')],
+                      [outer, portal('b', 4, 4, 'a')]):
+            with self.subTest(portals=wrong):
+                self.assertNotEqual(portal_problems(wrong), [])
+        self.assertEqual(
+            portal_problems([outer, portal('b', 3, 3, 'a')]), [])
+
+    def test_line_numbers_start_at_1(self):
+        schema = SCHEMA['$defs']['portal']
+        good = {'name': 'a', 'first': 1, 'last': 1, 'parent': None,
+                'source': None}
+        for key in ('first', 'last'):
+            self.assertNotEqual(problems({**good, key: 0}, schema), [])
+        error = SCHEMA['$defs']['read']['properties']['error']
+        self.assertNotEqual(
+            problems({'name': 'overlap', 'line': 0}, error), [])
 
     def test_names_are_unique(self):
         for kind in KINDS:
@@ -108,6 +157,13 @@ class Cases(unittest.TestCase):
         title = (ROOT / 'SPEC.md').read_text(encoding='utf-8').split('\n')[0]
         version = int(re.search(r'version (\d+)$', title)[1])
         self.assertEqual(SCHEMA['properties']['version']['const'], version)
+        for file, words in (('cases.schema.json', f'version {version}"'),
+                            ('SPEC.md', f'This is version {version}.'),
+                            ('README.md', f'specification, version {version}.'),
+                            ('CHANGELOG.md', f'## v{version},')):
+            with self.subTest(file=file):
+                self.assertIn(words,
+                              (ROOT / file).read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

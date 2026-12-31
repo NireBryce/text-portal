@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "cases": [
     {"name": "no portal", "format": "markdown", "text": "# Title\n\nText about block:a.\n", "portals": []},
     {"name": "one portal", "format": "markdown", "text": "# Title\n\n<!-- block:write-plainly -->\n\nText.\n\n<!-- /block:write-plainly -->\n", "portals": [{"name": "write-plainly", "first": 4, "last": 6, "parent": null, "source": null}]},
@@ -75,6 +75,31 @@
     {"name": "text directly after a source", "format": "markdown", "text": "<!-- block:a source=\"a.md\"x -->\nx\n<!-- /block:a -->\n", "error": {"name": "bad-field", "line": 1}},
     {"name": "two source fields", "format": "markdown", "text": "<!-- block:a source=\"a.md\" source=\"a.md\" -->\nx\n<!-- /block:a -->\n", "error": {"name": "bad-field", "line": 1}},
     {"name": "unknown field twice", "format": "markdown", "text": "<!-- block:a k=\"1\" k=\"2\" -->\nx\n<!-- /block:a -->\n", "error": {"name": "bad-field", "line": 1}},
-    {"name": "two different sources", "format": "markdown", "text": "<!-- block:a source=\"a.md\" -- from b.md -->\nx\n<!-- /block:a -->\n", "error": {"name": "conflicting-source", "line": 1}}
+    {"name": "two different sources", "format": "markdown", "text": "<!-- block:a source=\"a.md\" -- from b.md -->\nx\n<!-- /block:a -->\n", "error": {"name": "conflicting-source", "line": 1}},
+    {"name": "an ignored second marker is not checked", "format": "markdown", "text": "<!-- block:a --><!-- block:x/y -->\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 1, "parent": null, "source": null}]},
+    {"name": "a start and an end marker on one line", "format": "markdown", "text": "<!-- block:a --><!-- /block:a -->\n", "error": {"name": "start-without-end", "line": 1}},
+    {"name": "the keyword is case sensitive", "format": "markdown", "text": "<!-- Block:x -->\n", "portals": []},
+    {"name": "a name includes punctuation up to a space", "format": "markdown", "text": "<!-- block:asource=\"x\" -->\n", "error": {"name": "bad-name", "line": 1}},
+    {"name": "a byte-order mark before a marker", "format": "markdown", "text": "\ufeff<!-- block:a -->\n", "portals": []},
+    {"name": "a source path followed by words", "format": "markdown", "text": "<!-- block:a -- from docs/x.md and other places -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null}]},
+    {"name": "an uppercase key is not a field", "format": "markdown", "text": "<!-- block:a Source=\"a.md\" -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null, "note": "Source=\"a.md\"", "fields": {}}]},
+    {"name": "an end marker with the closer on a later line", "format": "markdown", "text": "<!-- block:a -->\nx\n<!-- /block:a\n-->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null}]},
+    {"name": "a source value does not continue on the next line", "format": "markdown", "text": "<!-- block:a source=\"a.md\n\" -->\nx\n<!-- /block:a -->\n", "error": {"name": "bad-field", "line": 1}},
+    {"name": "another value does not continue on the next line", "format": "markdown", "text": "<!-- block:a k=\"1\n2\" -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 3, "parent": null, "source": null, "note": "k=\"1", "fields": {}}]},
+    {"name": "a note ends with the line of the name", "format": "markdown", "text": "<!-- block:a -- from a.md\nsecond line -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 3, "parent": null, "source": "a.md", "note": "-- from a.md", "fields": {}}]},
+    {"name": "a note ends at the closer", "format": "markdown", "text": "<!-- block:a  some words --> more\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null, "note": "some words", "fields": {}}]},
+    {"name": "fields and a note", "format": "markdown", "text": "<!-- block:a owner=\"helen\" source=\"a.md\" -- edit it there -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": "a.md", "note": "-- edit it there", "fields": {"owner": "helen", "source": "a.md"}}]},
+    {"name": "no fields and no note", "format": "markdown", "text": "<!-- block:a -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null, "note": null, "fields": {}}]},
+    {"name": "a pinned field", "format": "markdown", "text": "<!-- block:a pinned=\"until May\" -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null, "note": null, "fields": {"pinned": "until May"}}]},
+    {"name": "a bad name before the end of an overlap", "format": "markdown", "text": "<!-- block:a -->\n<!-- block:b -->\n<!-- /block:a -->\n<!-- block:x/y -->\n<!-- /block:b -->\n", "error": {"name": "bad-name", "line": 4}},
+    {"name": "a later error before a missing end marker", "format": "markdown", "text": "<!-- block:a -->\n<!-- /block:b -->\n", "error": {"name": "end-without-start", "line": 2}},
+    {"name": "a backslash is part of the path", "format": "markdown", "text": "<!-- block:a source=\"docs\\a.md\" -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": "docs\\a.md"}]},
+    {"name": "a path out of the root is given as written", "format": "markdown", "text": "<!-- block:a source=\"../a.md\" -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": "../a.md"}]},
+    {"name": "a duplicate name before a bad field", "format": "markdown", "text": "<!-- block:a -->\n<!-- /block:a -->\n<!-- block:a source= -->\n", "error": {"name": "duplicate-name", "line": 3}},
+    {"name": "a bad field before a conflicting source", "format": "markdown", "text": "<!-- block:a source=\"a\" k=\"1\" k=\"2\" -- from b -->\n<!-- /block:a -->\n", "error": {"name": "bad-field", "line": 1}},
+    {"name": "a space between the path and the semicolon", "format": "markdown", "text": "<!-- block:a -- from a.md ; edit it -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": "a.md"}]},
+    {"name": "more than one space in a source note", "format": "markdown", "text": "<!-- block:a --  from  a.md -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": "a.md"}]},
+    {"name": "a field and a note that differ, with a space before the semicolon", "format": "markdown", "text": "<!-- block:a source=\"b.md\" -- from a.md ; x -->\n<!-- /block:a -->\n", "error": {"name": "conflicting-source", "line": 1}},
+    {"name": "pinned without a value is a note", "format": "markdown", "text": "<!-- block:a pinned -->\nx\n<!-- /block:a -->\n", "portals": [{"name": "a", "first": 2, "last": 2, "parent": null, "source": null, "note": "pinned", "fields": {}}]}
   ]
 }
