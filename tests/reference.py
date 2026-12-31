@@ -52,8 +52,14 @@ def run_fill(checkout, case):
              '--root', str(top)], cwd=top, capture_output=True, text=True,
             env={**os.environ, 'PYTHONPATH': str(checkout)})
         written = page.read_bytes().decode()
+    # Python also exits 1 on a crash, which must not count as the error that
+    # a case expects, or as a failure that the list of gaps covers.
+    if 'Traceback' in done.stderr:
+        raise RuntimeError(f'{case["name"]!r}: factcheck crashed\n{done.stderr}')
     expected = case.get('result', case['text'])
-    if done.returncode == (1 if 'error' in case else 0) and written == expected:
+    said = 'error' not in case or done.stdout.strip()
+    if (done.returncode == (1 if 'error' in case else 0) and written == expected
+            and said):
         return []
     return [f'exit {done.returncode}, page {written!r}, expected {expected!r}'
             f'\n{done.stdout}{done.stderr}']
