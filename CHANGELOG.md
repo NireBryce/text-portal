@@ -9,13 +9,23 @@ The numbers are those of the issues.
 
 ## v2, 2026-12-31
 
-A valid version 1 file means the same in version 2. A program that follows
-version 1 has to change in these ways to follow version 2.
+A program that follows version 1 has to change in these ways to follow
+version 2. A file that is valid in version 1 stays valid, with two
+exceptions to check for before you update:
+
+- A `-- from` note whose next word was not meant as a path, such as
+  `-- from upstream; edit it there`, now keeps the library from filling the
+  portal.
+- A `source` field and a `-- from` note with another path and spaces before
+  its `;` are now `conflicting-source`.
 
 Filling:
 
 - A portal whose source names another file than the library's file for its
-  name is not filled from the library.
+  name is not filled from the library, and a fill around it must not change
+  or remove it.
+- This version does not say how to fill from the path in a marker (#8, #14
+  and #15 stay open).
 - The blank lines of the old text win over those of the source (#4).
 - A filled file keeps its line endings, and a missing final line feed (#5).
 - A portal that is empty or holds only blank lines gets one blank line at

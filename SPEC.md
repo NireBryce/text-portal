@@ -147,7 +147,7 @@ text ([Paths](#paths)). A start marker can give it in two ways:
 | form | example |
 | --- | --- |
 | the field `source` | `<!-- block:x source="docs/blocks/x.md" -->` |
-| a note that starts with `-- from`, a space and a path | `<!-- block:x -- from docs/blocks/x.md; edit it there -->` |
+| a note that starts with `-- from` and a path | `<!-- block:x -- from docs/blocks/x.md; edit it there -->` |
 
 In a note, one or more spaces separate `--`, `from` and the path. The path
 has no space and no `;`. A `;` or the end of the note follows it, with or
@@ -187,11 +187,9 @@ reason as the value. `pinned` without `="..."` is a note, and does not pin:
 ```
 
 A program must not [fill](#filling-a-portal) a pinned portal. It can still
-report that the text differs from the source. A copy of a pinned portal's
-text does not take the pin from the start marker around it, so to keep an
-inner portal as it is in the copies too, pin that portal itself. For the
-same reason, a pinned rule inside a portal that is filled needs the same pin
-and text in that portal's source, or the fill is an error.
+report that the text differs from the source. A pinned rule inside a
+portal that is filled needs the same pin and text in that portal's source,
+or the fill is an error.
 
 ### Where fields and the note end
 
@@ -262,17 +260,24 @@ extension, and its whole name is the portal's name.
 - A file that is not UTF-8 text is an error.
 - A portal whose name has no file in the library is not an error, and a
   program that fills from the library leaves it as it is.
-- A portal whose [source](#the-source) names another file than the library's
-  file for its name is not filled from the library. The program leaves it
-  as it is and says so. It is not an error. Two paths that name the same
-  file, such as `a.md` and `./a.md`, do not differ.
+- A portal has an outside source when its [source](#the-source) names a
+  file that is not the library's file for its name, also when the library
+  has no such file. Two paths that name the same file, such as `a.md` and
+  `./a.md`, do not differ.
+- A program does not fill a portal with an outside source from the library.
+  It leaves it as it is and says so, which is not an error. Filling a
+  portal around it must [keep it](#filling-a-portal) as it is too. So
+  another program can fill it in the same file.
+- A program that compares with the library does not report a portal with an
+  outside source as different.
 
 A program that finds one of the two errors must report it, and must not
 fill from the library. The program chooses how to report it: these errors
 have no name in this specification and no line.
 
 A program does not need a library to follow this page. The source can also
-be a region of another file.
+be a region of another file. This version does not say how a program fills
+from the path in a marker.
 
 ## Filling a portal
 
@@ -280,7 +285,7 @@ A program that fills a portal replaces its text with the source, as the
 source is written. In a code file, the source therefore has to hold the
 comment leaders. A portal has a source in a fill when the program has a
 text for it to write. A program that fills from a library has none for a
-portal whose source names another file ([The library](#the-library)).
+portal with an outside source ([The library](#the-library)).
 
 - It leaves a portal alone when the text is equal to the source.
 - It fills a portal before the portals inside it.
@@ -300,14 +305,17 @@ from one outer portal to another. When the finished file cannot follow
 them, the program must report an error and leave the file as it was.
 
 - Each portal that has a source and is not pinned in the finished file is
-  equal to it, also one inside another. Two sources that give different texts for the same inner
-  portal make this impossible.
+  equal to it, also one inside another. Two sources that give different
+  texts for the same inner portal make this impossible.
 - Each portal that had a source before the fill is still in the file, in
   the same place or another one.
 - Each portal that was [pinned](#pinned-portals) before the fill is still
   in the file, with the same start marker line and an equal text
   ([Comparing two texts](#comparing-two-texts)). A fill can therefore add
   a pin, and cannot remove one.
+- For a program that fills from a library, each portal that had an outside
+  source before the fill is still in the file, with the same start marker
+  line and an equal text.
 - The file has no error from [Reading a file](#reading-a-file).
 
 Filling changes the line numbers of what follows, and of the portal around
@@ -350,4 +358,4 @@ A program that does not give these facts leaves them out when it compares.
 A fill case is for a program that fills from a library. The library is the
 directory `library` at the root of the repository, and the text for the name
 `x` is in its file `x.md` when `format` is `markdown`, and `x.sh` when it is
-`code`.
+`code`. A case cannot show that a program says what it left alone.

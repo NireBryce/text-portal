@@ -51,8 +51,8 @@ Version 2 is final. [Versions](SPEC.md#versions) says which changes keep
 the version number. A new test case or a clearer sentence does. Add each
 change to [CHANGELOG.md](CHANGELOG.md), and tag it after the merge when it
 changes `cases/`.
-Run the tests after a change. They check that the cases, the schema and the specification
-agree, and need Python 3.11 or newer:
+Run the tests after a change. They check that the cases, the schema and
+the specification agree, and need Python 3.11 or newer:
 
 ```sh
 python3 -m unittest discover -s tests
@@ -60,7 +60,8 @@ python3 -m unittest discover -s tests
 
 CI also runs the read, compare and fill cases against factcheck, at the
 commit that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) names.
-The library cases are not run there. To run that here, give the path of a factcheck checkout:
+The library cases are not run there. To run that here, give the path of a
+factcheck checkout:
 
 ```sh
 python3 tests/reference.py ../factcheck

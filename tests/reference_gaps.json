@@ -18,6 +18,9 @@
     "a source that names another file": "factcheck fills it from the library whatever the source says",
     "a source that names another file of the library": "factcheck fills it from the library whatever the source says",
     "a source note that names another file": "factcheck fills it from the library whatever the source says",
-    "a byte-order mark in a library file": "factcheck writes the mark into the page"
+    "a byte-order mark in a library file": "factcheck writes the mark into the page",
+    "a fill around a portal with an outside source changes its text": "factcheck fills the outer portal from the library whatever an inner source says",
+    "a fill around a portal with an outside source removes it": "factcheck fills the outer portal from the library whatever an inner source says",
+    "a fill around a portal with an outside source removes the source": "factcheck fills the outer portal from the library whatever an inner source says"
   }
 }
